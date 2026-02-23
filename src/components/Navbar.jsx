@@ -212,21 +212,19 @@ export default function Navbar() {
                 >
                   Wellness Retreats
                 </Link>
-                <Link
+                {/* <Link
                   to="/corporate-retreats"
                   className="text-gray-700"
                   onClick={() => setRetreatsOpen(false)}
                 >
                   Corporate Retreats
-                </Link>
+                </Link> */}
               </div>
             )}
 
-            <Link to="/community-tours" className="text-gray-900 font-medium">
-              Community Tours
-            </Link>
-            <Link to="/mice-tours" className="text-gray-900 font-medium">
-              MICE Tour
+            
+            <Link to="/mice" className="text-gray-900 font-medium">
+              MICE 
             </Link>
             <Link to="/about" className="text-gray-900 font-medium">
               About Us

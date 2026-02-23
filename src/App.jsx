@@ -213,7 +213,7 @@ function App() {
         <Route path="/wellness-retreats" element={<WellnessRetreats />} />
         <Route path="/corporate-retreats" element={<CorporateRetreats />} />
         <Route path="/community-tours" element={<CommunityTours />} />
-        <Route path="/mice-tours" element={<MICETours />} />
+        <Route path="/mice" element={<MICETours />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/packages" element={<PackagesIndex />} />
         <Route path="/packages/detail" element={<Packages />} />
