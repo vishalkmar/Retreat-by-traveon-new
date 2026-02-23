@@ -106,10 +106,7 @@ export default function Navbar() {
               </button>
 
               {retreatsOpen && (
-                <div
-                  className="absolute left-0 top-full mt-3 w-56 rounded-xl bg-white shadow-xl ring-1 ring-black/5 overflow-hidden z-[10000]"
-                  style={{ transform: "translateZ(0)" }}
-                >
+                <div className="absolute top-full left-0 mt-2 w-56 rounded-xl bg-white shadow-lg ring-1 ring-black/5 overflow-hidden z-50">
                   <Link
                     to="/wellness-retreats"
                     className="block px-4 py-3 text-gray-700 hover:bg-gray-50"
@@ -133,7 +130,7 @@ export default function Navbar() {
             </Link>
 
             <Link to="/mice-tours" className={`${linkClass} whitespace-nowrap`}>
-              MICE Tour
+              MICE Tours
             </Link>
 
             <Link to="/about" className={`${linkClass} whitespace-nowrap`}>
@@ -205,26 +202,20 @@ export default function Navbar() {
 
             {retreatsOpen && (
               <div className="pl-3 flex flex-col gap-2">
-                <Link
-                  to="/wellness-retreats"
-                  className="text-gray-700"
-                  onClick={() => setRetreatsOpen(false)}
-                >
+                <Link to="/wellness-retreats" className="text-gray-700" onClick={() => setRetreatsOpen(false)}>
                   Wellness Retreats
                 </Link>
-                {/* <Link
-                  to="/corporate-retreats"
-                  className="text-gray-700"
-                  onClick={() => setRetreatsOpen(false)}
-                >
+                <Link to="/corporate-retreats" className="text-gray-700" onClick={() => setRetreatsOpen(false)}>
                   Corporate Retreats
-                </Link> */}
+                </Link>
               </div>
             )}
 
-            
-            <Link to="/mice" className="text-gray-900 font-medium">
-              MICE 
+            <Link to="/community-tours" className="text-gray-900 font-medium">
+              Community Tours
+            </Link>
+            <Link to="/mice-tours" className="text-gray-900 font-medium">
+              MICE Tours
             </Link>
             <Link to="/about" className="text-gray-900 font-medium">
               About Us
