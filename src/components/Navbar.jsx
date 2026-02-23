@@ -1,21 +1,17 @@
-//import logoA from '../assets/images/image1.png';
 import logoB from "../assets/images/nav_logo.png";
-import { ChevronDown, UserCircle2 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
-
+import { ChevronDown } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [retreatsOpen, setRetreatsOpen] = useState(false);
+
   const location = useLocation();
-  const navigate = useNavigate();
-  const menuRef = useRef(null);
+  const navRef = useRef(null);
 
-
- 
-
+  // scroll shadow + white bg
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
     onScroll();
@@ -23,143 +19,222 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // close menus on outside click
   useEffect(() => {
     const onDocClick = (e) => {
-      if (!menuRef.current) return;
-      if (!menuRef.current.contains(e.target)) {
+      if (!navRef.current) return;
+      if (!navRef.current.contains(e.target)) {
         setMobileOpen(false);
-        setMenuOpen(false);
+        setRetreatsOpen(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
 
+  // close on route change
+  useEffect(() => {
+    setMobileOpen(false);
+    setRetreatsOpen(false);
+  }, [location.pathname]);
+
   const isBlogs = location.pathname.startsWith("/blogs");
   const isBlog2 = location.pathname === "/blogs/blog2";
-  const isPackages = location.pathname === "/packages" || location.pathname.startsWith("/packages/");
+  const isPackages =
+    location.pathname === "/packages" || location.pathname.startsWith("/packages/");
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAuth = location.pathname === "/login" || location.pathname === "/signup";
 
-  // Make admin pages use the scrolled/active style so navbar text is black there
   const activeScrolled = scrolled || isBlogs || isAuth || isPackages || isAdminRoute;
+
+  const navbarStyle = useMemo(() => {
+    if (activeScrolled) {
+      return { backgroundColor: "#ffffff", boxShadow: "0 1px 6px rgba(16,24,40,0.08)" };
+    }
+    if (isBlog2) return { backgroundColor: "#B3E4BF" };
+    return { backgroundColor: "transparent" };
+  }, [activeScrolled, isBlog2]);
 
   const linkClass = activeScrolled
     ? "text-gray-900 font-medium hover:text-green-600 transition-colors"
     : "text-white font-medium hover:text-green-300 transition-colors";
 
-  const navbarStyle = activeScrolled
-    ? { backgroundColor: "#ffffff", boxShadow: "0 1px 6px rgba(16,24,40,0.08)" }
-    : isBlog2
-    ? { backgroundColor: "#B3E4BF" }
-    : { backgroundColor: "transparent" };
-
-
+  // IMPORTANT FIX:
+  // - Prevent wrapping with whitespace-nowrap
+  // - Keep a single-row desktop nav with overflow hidden
+  // - When width becomes tight, switch to mobile menu earlier (lg breakpoint)
+  //   so links never go into 2 lines.
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 py-4 px-6 md:px-8 transition-colors duration-200" style={navbarStyle}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <img src={logoB} alt="Logo" className="w-36 h-14 object-contain" />
-        </div>
+    <nav
+      ref={navRef}
+      className="fixed top-0 left-0 right-0 z-50 transition-colors duration-200"
+      style={navbarStyle}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-[76px] flex items-center justify-between">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 shrink-0">
+            <img src={logoB} alt="Logo" className="w-36 h-14 object-contain border-0 outline-none" />
+          </Link>
 
-        <div className="hidden md:flex items-center gap-6 lg:gap-10">
-          <Link to="/" className={linkClass}>Home</Link>
-          <Link to="/packages" className={linkClass}>Packages</Link>
-           <div className="relative group">
-            <button className={`${linkClass} flex items-center gap-1`}>Retreats<ChevronDown className={`${scrolled ? "text-gray-900" : "text-white"} w-4 h-4`} /></button>
-            <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-              <Link to="/wellness-retreats" className="block px-4 py-3 text-gray-700 hover:bg-gray-100">Wellness Retreats</Link>
-              <Link to="/corporate-retreats" className="block px-4 py-3 text-gray-700 hover:bg-gray-100">Corporate Retreats</Link>
-            </div>
-          </div> 
-          <Link to="/community-tours" className={linkClass}>Community Tours</Link>
-          <Link to="/mice-tour" className={linkClass}>Mice Tour</Link>
-          <Link to="/about" className={linkClass}>About Us</Link>
-          <Link to="/blogs" className={linkClass}>Blogs</Link>
-          <Link to="/contact"  className={linkClass}>Contact Us</Link>
+          {/* Desktop Nav (starts at lg to avoid wrapping on md sizes) */}
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7 overflow-hidden">
+            <Link to="/" className={`${linkClass} whitespace-nowrap`}>
+              Home
+            </Link>
 
-            <>
-                <Link to="/login" className="text-white font-medium inline-flex items-center justify-center px-4 py-2 rounded-full" style={{ background: "linear-gradient(91.87deg, #00C5C5 0%, #009F26 100%)" }}>Login/Sign Up</Link>
-               
-              </>
-          
-            {/* <div className="relative" ref={menuRef}>
+            <Link to="/packages" className={`${linkClass} whitespace-nowrap`}>
+              Packages
+            </Link>
+
+            {/* Retreats dropdown */}
+            <div className="relative">
               <button
-                onClick={() => setMenuOpen((s) => !s)}
-                className="inline-flex items-center gap-2 bg-transparent focus:outline-none"
-                aria-expanded={menuOpen}
+                type="button"
+                onClick={() => setRetreatsOpen((v) => !v)}
+                className={`${linkClass} whitespace-nowrap inline-flex items-center gap-1`}
+                aria-expanded={retreatsOpen}
               >
-               
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center bg-gray-100">
-                    <UserCircle2 className="text-gray-700 w-7 h-7" />
-                  </div>
-                
-                <ChevronDown className={`${activeScrolled ? 'text-gray-900' : 'text-white'} w-4 h-4`} />
+                Retreats
+                <ChevronDown
+                  className={`w-4 h-4 ${
+                    activeScrolled ? "text-gray-900" : "text-white"
+                  } transition-transform ${retreatsOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
-              {menuOpen && (
-                <div className="absolute right-0 mt-3 w-56 bg-white rounded-lg shadow-lg text-left z-50">
-                  <div className="px-4 py-3 border-b">
-                    <p className="text-sm font-semibold">Super Admin</p>
-                    <p className="text-xs text-gray-500">{user?.emailAddress}</p>
-                  </div>
-                  <div className="flex flex-col p-3 gap-2">
-                    <Link to="/admin/dashboard" className="px-3 py-2 text-sm text-gray-800 rounded hover:bg-gray-100">Dashboard</Link>
-                    <button
-                      onClick={() => {
-                        clearAuth();
-                        setMenuOpen(false);
-                        navigate('/', { replace: true });
-                      }}
-                      className="px-3 py-2 text-sm text-red-600 text-left rounded hover:bg-gray-50"
-                    >
-                      Logout
-                    </button>
-                  </div>
+              {retreatsOpen && (
+                <div className="absolute top-full left-0 mt-2 w-56 rounded-xl bg-white shadow-lg ring-1 ring-black/5 overflow-hidden z-50">
+                  <Link
+                    to="/wellness-retreats"
+                    className="block px-4 py-3 text-gray-700 hover:bg-gray-50"
+                  >
+                    Wellness Retreats
+                  </Link>
+                  <Link
+                    to="/corporate-retreats"
+                    className="block px-4 py-3 text-gray-700 hover:bg-gray-50"
+                  >
+                    Corporate Retreats
+                  </Link>
                 </div>
               )}
-            </div> */}
-      
-        </div>
+            </div>
 
-        <div className="md:hidden flex items-center">
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-            className={`p-2 rounded-md transition-colors duration-150 focus:outline-none ${activeScrolled ? 'bg-white text-gray-900 border border-gray-200 shadow-sm' : 'bg-white/10 text-white'}`}
-          >
-            {mobileOpen ? "Close" : "Menu"}
-          </button>
+            <Link to="/community-tours" className={`${linkClass} whitespace-nowrap`}>
+              Community Tours
+            </Link>
+
+            <Link to="/mice-tour" className={`${linkClass} whitespace-nowrap`}>
+              MICE Tour
+            </Link>
+
+            <Link to="/about" className={`${linkClass} whitespace-nowrap`}>
+              About Us
+            </Link>
+
+            <Link to="/blogs" className={`${linkClass} whitespace-nowrap`}>
+              Blogs
+            </Link>
+
+            <Link to="/contact" className={`${linkClass} whitespace-nowrap`}>
+              Contact Us
+            </Link>
+
+            {/* CTA */}
+            <Link
+              to="/login"
+              className="shrink-0 text-white font-semibold inline-flex items-center justify-center px-4 py-2 rounded-full whitespace-nowrap"
+              style={{
+                background: "linear-gradient(91.87deg, #00C5C5 0%, #009F26 100%)",
+              }}
+            >
+              Login/Sign Up
+            </Link>
+          </div>
+
+          {/* Mobile button (visible below lg) */}
+          <div className="lg:hidden flex items-center">
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className={`px-3 py-2 rounded-xl text-sm font-semibold transition-colors duration-150 focus:outline-none ${
+                activeScrolled
+                  ? "bg-white text-gray-900 border border-gray-200 shadow-sm"
+                  : "bg-white/10 text-white ring-1 ring-white/20"
+              }`}
+            >
+              {mobileOpen ? "Close" : "Menu"}
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-white z-40 shadow-lg">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-3">
-            <Link to="/" className="text-gray-900 font-medium">Home</Link>
-            <Link to="/packages" className="text-gray-900 font-medium">Packages</Link>
-            <div className="relative group">
-            <button className={`${linkClass} flex items-center gap-1`}>Retreats<ChevronDown className={`${scrolled ? "text-gray-900" : "text-white"} w-4 h-4`} /></button>
-            <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-              <Link to="/wellness-retreats" className="block px-4 py-3 text-gray-700 hover:bg-gray-100">Wellness Retreats</Link>
-              <Link to="/corporate-retreats" className="block px-4 py-3 text-gray-700 hover:bg-gray-100">Corporate Retreats</Link>
-            </div>
-          </div> 
-            <Link to="/mice-tour" className="text-gray-900 font-medium">MICE Tour</Link>
-            <Link to="/about" className="text-gray-900 font-medium">About Us</Link>
-            <Link to="/blogs" className="text-gray-900 font-medium">Blogs</Link>
-            <Link to="/contact"  className="text-gray-900 font-medium">Contact Us</Link>
+        <div className="lg:hidden border-t border-gray-200 bg-white shadow-lg">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-3">
+            <Link to="/" className="text-gray-900 font-medium">
+              Home
+            </Link>
+            <Link to="/packages" className="text-gray-900 font-medium">
+              Packages
+            </Link>
 
-           
-              <>
-                <Link to="/login" className="text-white font-medium inline-flex items-center justify-center px-4 py-2 rounded-full" style={{ background: "linear-gradient(91.87deg, #00C5C5 0%, #009F26 100%)" }}>Login/Sign Up</Link>
-               
-              </>
-           
+            {/* Mobile Retreats accordion */}
+            <button
+              type="button"
+              onClick={() => setRetreatsOpen((v) => !v)}
+              className="flex items-center justify-between text-gray-900 font-medium"
+              aria-expanded={retreatsOpen}
+            >
+              <span>Retreats</span>
+              <ChevronDown
+                className={`w-5 h-5 text-gray-700 transition-transform ${
+                  retreatsOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {retreatsOpen && (
+              <div className="pl-3 flex flex-col gap-2">
+                <Link to="/wellness-retreats" className="text-gray-700">
+                  Wellness Retreats
+                </Link>
+                <Link to="/corporate-retreats" className="text-gray-700">
+                  Corporate Retreats
+                </Link>
+              </div>
+            )}
+
+            <Link to="/community-tours" className="text-gray-900 font-medium">
+              Community Tours
+            </Link>
+            <Link to="/mice-tour" className="text-gray-900 font-medium">
+              MICE Tour
+            </Link>
+            <Link to="/about" className="text-gray-900 font-medium">
+              About Us
+            </Link>
+            <Link to="/blogs" className="text-gray-900 font-medium">
+              Blogs
+            </Link>
+            <Link to="/contact" className="text-gray-900 font-medium">
+              Contact Us
+            </Link>
+
+            <Link
+              to="/login"
+              className="mt-2 text-white font-semibold inline-flex items-center justify-center px-4 py-2 rounded-full"
+              style={{
+                background: "linear-gradient(91.87deg, #00C5C5 0%, #009F26 100%)",
+              }}
+            >
+              Login/Sign Up
+            </Link>
           </div>
         </div>
       )}
-
     </nav>
   );
 }

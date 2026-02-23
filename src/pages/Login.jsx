@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -8,28 +8,43 @@ import Subscribe from "../components/Subscribe";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
-  // const { user } = useAuth();
-
-  useEffect(() => {
-    if (user) navigate("/");
-  }, []);
-
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    login.mutate(
-      { email, password },
-      {
-        onSuccess: () => {
-          // Do not auto-redirect admin users to the dashboard.
-          // After login, show the profile icon in the navbar; the admin can open the dashboard from there.
-          const last = getLastRoute();
-          navigate(last || "/", { replace: true });
+    setError("");
+    setIsLoading(true);
+
+    try {
+      // Call your backend login API
+      const response = await fetch("http://localhost:5050/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Login failed");
       }
-    );
+
+      const data = await response.json();
+      
+      // Store token if needed
+      if (data.token) {
+        localStorage.setItem("authToken", data.token);
+      }
+
+      // Navigate to profile or dashboard
+      navigate("/profile", { replace: true });
+    } catch (err) {
+      setError(err.message || "An error occurred during login");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -49,6 +64,7 @@ export default function Login() {
                   <label className="block text-sm text-gray-600">Email</label>
                   <input
                     type="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="mt-1 w-full border rounded px-3 py-2"
@@ -61,6 +77,7 @@ export default function Login() {
                   </label>
                   <input
                     type="password"
+                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="mt-1 w-full border rounded px-3 py-2"
@@ -79,14 +96,14 @@ export default function Login() {
 
                 <div>
                   <button
-                    disabled={login.isPending}
+                    disabled={isLoading}
                     className="w-full rounded-lg py-3 font-semibold text-white bg-gradient-to-r from-[#00C5C5] to-[#009F26]"
                   >
-                    {login.isPending ? "Signing in..." : "Sign in"}
+                    {isLoading ? "Signing in..." : "Sign in"}
                   </button>
-                  {login.isError && (
+                  {error && (
                     <p className="mt-2 text-sm text-red-600">
-                      {(login.error).message}
+                      {error}
                     </p>
                   )}
                 </div>
@@ -112,7 +129,7 @@ export default function Login() {
         </div>
       </section>
 
-      <Subscribe />
+     
       <Footer />
     </div>
   );
