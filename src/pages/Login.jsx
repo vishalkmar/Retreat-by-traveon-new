@@ -129,7 +129,6 @@ export default function Login() {
         </div>
       </section>
 
-     
       <Footer />
     </div>
   );

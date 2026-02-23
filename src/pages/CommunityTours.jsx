@@ -360,7 +360,7 @@ export default function CommunityTours() {
                   <div className="p-4 pt-0">
                     <div className="flex gap-3">
                       <button className="flex-1 bg-gray-200 text-black py-2 rounded">View Details</button>
-                      <Link to="/contact" className="flex-1 bg-black text-white py-2 rounded text-center">Enquire Now</Link>
+                      <Link to="/contact" className="flex-1 bg-black text-white py-2 rounded text-center flex items-center justify-center">Enquire Now</Link>
                     </div>
                   </div>
                 </div>

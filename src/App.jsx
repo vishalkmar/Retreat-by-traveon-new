@@ -29,6 +29,7 @@ import AdminRoute from "./components/AdminRoute.jsx";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
 import Profile from "./pages/Profile.jsx";
 import Blogs from "./pages/Blogs.jsx";
+import BlogDetail from "./pages/BlogDetail.jsx";
 import PackageDetails from './components/packages/PackageDetails.jsx';
 import PackagesSectionGrid from "./components/packages/Homepagecards.jsx";
 import { useEffect,useState} from "react";
@@ -223,6 +224,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
        
         <Route path="/blogs" element={<Blogs />} />
+        <Route path="/blogs/:id" element={<BlogDetail />} />
 
         <Route element={<AdminRoute />}>
           <Route path="/admin/dashboard" element={<Dashboard />} />

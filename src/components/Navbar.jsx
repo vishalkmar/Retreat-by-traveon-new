@@ -59,15 +59,16 @@ export default function Navbar() {
     ? "text-gray-900 font-medium hover:text-green-600 transition-colors"
     : "text-white font-medium hover:text-green-300 transition-colors";
 
-  // IMPORTANT FIX:
-  // - Prevent wrapping with whitespace-nowrap
-  // - Keep a single-row desktop nav with overflow hidden
-  // - When width becomes tight, switch to mobile menu earlier (lg breakpoint)
-  //   so links never go into 2 lines.
+  /**
+   * FIX for dropdown not visible:
+   * - dropdown needs a higher z-index than nav + any hero overlays
+   * - parent wrappers must NOT have overflow-hidden (your navbar had overflow-hidden in desktop container earlier)
+   * - dropdown should be positioned relative to the button wrapper
+   */
   return (
     <nav
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 transition-colors duration-200"
+      className="fixed top-0 left-0 right-0 z-[9999] transition-colors duration-200"
       style={navbarStyle}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -78,7 +79,8 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav (starts at lg to avoid wrapping on md sizes) */}
-          <div className="hidden lg:flex items-center gap-5 xl:gap-7 overflow-hidden">
+          {/* IMPORTANT: removed overflow-hidden so dropdown can appear */}
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7">
             <Link to="/" className={`${linkClass} whitespace-nowrap`}>
               Home
             </Link>
@@ -104,16 +106,21 @@ export default function Navbar() {
               </button>
 
               {retreatsOpen && (
-                <div className="absolute top-full left-0 mt-2 w-56 rounded-xl bg-white shadow-lg ring-1 ring-black/5 overflow-hidden z-50">
+                <div
+                  className="absolute left-0 top-full mt-3 w-56 rounded-xl bg-white shadow-xl ring-1 ring-black/5 overflow-hidden z-[10000]"
+                  style={{ transform: "translateZ(0)" }}
+                >
                   <Link
                     to="/wellness-retreats"
                     className="block px-4 py-3 text-gray-700 hover:bg-gray-50"
+                    onClick={() => setRetreatsOpen(false)}
                   >
                     Wellness Retreats
                   </Link>
                   <Link
                     to="/corporate-retreats"
                     className="block px-4 py-3 text-gray-700 hover:bg-gray-50"
+                    onClick={() => setRetreatsOpen(false)}
                   >
                     Corporate Retreats
                   </Link>
@@ -125,7 +132,7 @@ export default function Navbar() {
               Community Tours
             </Link>
 
-            <Link to="/mice-tour" className={`${linkClass} whitespace-nowrap`}>
+            <Link to="/mice-tours" className={`${linkClass} whitespace-nowrap`}>
               MICE Tour
             </Link>
 
@@ -198,10 +205,18 @@ export default function Navbar() {
 
             {retreatsOpen && (
               <div className="pl-3 flex flex-col gap-2">
-                <Link to="/wellness-retreats" className="text-gray-700">
+                <Link
+                  to="/wellness-retreats"
+                  className="text-gray-700"
+                  onClick={() => setRetreatsOpen(false)}
+                >
                   Wellness Retreats
                 </Link>
-                <Link to="/corporate-retreats" className="text-gray-700">
+                <Link
+                  to="/corporate-retreats"
+                  className="text-gray-700"
+                  onClick={() => setRetreatsOpen(false)}
+                >
                   Corporate Retreats
                 </Link>
               </div>
@@ -210,7 +225,7 @@ export default function Navbar() {
             <Link to="/community-tours" className="text-gray-900 font-medium">
               Community Tours
             </Link>
-            <Link to="/mice-tour" className="text-gray-900 font-medium">
+            <Link to="/mice-tours" className="text-gray-900 font-medium">
               MICE Tour
             </Link>
             <Link to="/about" className="text-gray-900 font-medium">
